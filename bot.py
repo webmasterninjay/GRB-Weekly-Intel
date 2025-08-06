@@ -61,6 +61,82 @@ class DiscordImageBot:
         @self.bot.event
         async def on_error(event, *args, **kwargs):
             self.logger.error(f'An error occurred in event {event}', exc_info=True)
+        
+        @self.bot.event
+        async def on_message(message):
+            # Ignore messages from the bot itself
+            if message.author == self.bot.user:
+                return
+            
+            # Check if message is in the target channel
+            if message.channel.id != self.config.target_channel_id:
+                return
+            
+            # Process specific commands manually
+            content = message.content.strip()
+            
+            if content == "!post_set5":
+                try:
+                    success = await self.post_specific_image("set5.png")
+                    if success:
+                        await message.channel.send("✅ Set5.png posted successfully!")
+                    else:
+                        await message.channel.send("❌ Failed to post set5.png. Check logs for details.")
+                except Exception as e:
+                    self.logger.error(f"Error in post_set5 command: {e}")
+                    await message.channel.send("❌ An error occurred while posting set5.png.")
+            
+            elif content == "!post_image":
+                try:
+                    success = await self.post_next_image()
+                    if success:
+                        await message.channel.send("✅ Image posted successfully!")
+                    else:
+                        await message.channel.send("❌ Failed to post image. Check logs for details.")
+                except Exception as e:
+                    self.logger.error(f"Error in post_image command: {e}")
+                    await message.channel.send("❌ An error occurred while posting the image.")
+            
+            elif content == "!status":
+                try:
+                    image_count = self.image_manager.get_image_count()
+                    next_run = self.scheduler.get_next_run_time()
+                    current_index = self.image_manager.current_index
+                    
+                    # Get current image name
+                    current_image = "None"
+                    if self.image_manager.image_files and current_index < len(self.image_manager.image_files):
+                        current_image = self.image_manager.image_files[current_index].name
+                    
+                    embed = discord.Embed(title="Weekly Image Bot Status", color=0x00ff00)
+                    embed.add_field(name="Images Available", value=str(image_count), inline=True)
+                    embed.add_field(name="Current Image", value=current_image, inline=True)
+                    embed.add_field(name="Schedule", value="Weekly Tuesday 16:00 GMT+8", inline=True)
+                    embed.add_field(name="Next Post", value=next_run.strftime("%Y-%m-%d %H:%M %Z") if next_run else "Not scheduled", inline=False)
+                    
+                    await message.channel.send(embed=embed)
+                except Exception as e:
+                    self.logger.error(f"Error in status command: {e}")
+                    await message.channel.send("❌ An error occurred while fetching status.")
+            
+            elif content == "!help":
+                embed = discord.Embed(title="Weekly Discord Image Bot Commands", color=0x0099ff)
+                embed.add_field(
+                    name="Commands",
+                    value="""
+                    `!post_image` - Manually post the current scheduled image
+                    `!post_set5` - Manually post set5.png immediately
+                    `!status` - Show bot status and next post time
+                    `!help` - Show this help message
+                    """,
+                    inline=False
+                )
+                embed.add_field(
+                    name="Weekly Schedule",
+                    value="Images are automatically posted every **Tuesday at 16:00 GMT+8**\nStarting from set6.png and looping through all set images",
+                    inline=False
+                )
+                await message.channel.send(embed=embed)
     
     def setup_commands(self):
         """Setup Discord bot commands."""
@@ -135,7 +211,8 @@ class DiscordImageBot:
             embed.add_field(
                 name="Commands",
                 value=f"""
-                `{self.config.command_prefix}post_image` - Manually post an image
+                `{self.config.command_prefix}post_image` - Manually post the current scheduled image
+                `{self.config.command_prefix}post_set5` - Manually post set5.png immediately
                 `{self.config.command_prefix}status` - Show bot status and next post time
                 `{self.config.command_prefix}reload_images` - Reload images from directory
                 `{self.config.command_prefix}help` - Show this help message
