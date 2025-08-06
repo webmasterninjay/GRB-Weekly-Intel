@@ -79,6 +79,20 @@ class DiscordImageBot:
                 self.logger.error(f"Error in post_image command: {e}")
                 await ctx.send("❌ An error occurred while posting the image.")
         
+        @self.bot.command(name='post_set5')
+        @commands.has_permissions(manage_messages=True)
+        async def post_set5_command(ctx):
+            """Manually post set5.png specifically."""
+            try:
+                success = await self.post_specific_image("set5.png")
+                if success:
+                    await ctx.send("✅ Set5.png posted successfully!")
+                else:
+                    await ctx.send("❌ Failed to post set5.png. Check logs for details.")
+            except Exception as e:
+                self.logger.error(f"Error in post_set5 command: {e}")
+                await ctx.send("❌ An error occurred while posting set5.png.")
+        
         @self.bot.command(name='status')
         async def status_command(ctx):
             """Show bot status and next scheduled post time."""
@@ -188,6 +202,59 @@ class DiscordImageBot:
             
             channel_name = getattr(channel, 'name', str(channel.id))
             self.logger.info(f"Posted image: {image_path.name} to channel: {channel_name}")
+            return True
+            
+        except discord.Forbidden:
+            self.logger.error("Bot doesn't have permission to send messages to the target channel!")
+            return False
+        except discord.HTTPException as e:
+            self.logger.error(f"Discord HTTP error while posting image: {e}")
+            return False
+        except FileNotFoundError:
+            self.logger.error(f"Image file not found: {image_path}")
+            return False
+        except Exception as e:
+            self.logger.error(f"Unexpected error while posting image: {e}")
+            return False
+    
+    async def post_specific_image(self, filename: str) -> bool:
+        """
+        Post a specific image by filename to the target channel.
+        
+        Args:
+            filename: Name of the image file to post
+            
+        Returns:
+            bool: True if image was posted successfully, False otherwise
+        """
+        try:
+            # Get the target channel
+            if not self.config.target_channel_id:
+                self.logger.error("No target channel ID configured!")
+                return False
+                
+            channel = self.bot.get_channel(self.config.target_channel_id)
+            if not channel:
+                self.logger.error(f"Target channel with ID {self.config.target_channel_id} not found!")
+                return False
+            
+            # Get the specific image path
+            image_path = self.image_manager.images_directory / filename
+            if not image_path.exists():
+                self.logger.error(f"Image file {filename} not found!")
+                return False
+            
+            # Post the image - check if channel supports sending messages
+            with open(image_path, 'rb') as image_file:
+                file = discord.File(image_file, filename=filename)
+                if hasattr(channel, 'send'):
+                    await channel.send(file=file)
+                else:
+                    self.logger.error(f"Channel {type(channel).__name__} doesn't support sending messages!")
+                    return False
+            
+            channel_name = getattr(channel, 'name', str(channel.id))
+            self.logger.info(f"Posted specific image: {filename} to channel: {channel_name}")
             return True
             
         except discord.Forbidden:
