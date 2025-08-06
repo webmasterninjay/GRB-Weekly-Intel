@@ -20,7 +20,7 @@ class DiscordImageBot:
         
         # Setup Discord bot with intents
         intents = discord.Intents.default()
-        # Don't request message content intent to avoid privileged intent requirements
+        # Don't require message content intent - use slash commands instead
         intents.message_content = False
         
         self.bot = commands.Bot(
@@ -57,6 +57,13 @@ class DiscordImageBot:
                     self.logger.info(f'Target channel found: {type(channel).__name__}')
                 else:
                     self.logger.error(f'Target channel with ID {self.config.target_channel_id} not found!')
+            
+            # Sync slash commands
+            try:
+                synced = await self.bot.tree.sync()
+                self.logger.info(f'Synced {len(synced)} slash commands')
+            except Exception as e:
+                self.logger.error(f'Failed to sync slash commands: {e}')
         
         @self.bot.event
         async def on_error(event, *args, **kwargs):
@@ -68,12 +75,17 @@ class DiscordImageBot:
             if message.author == self.bot.user:
                 return
             
+            # Log all messages for debugging
+            self.logger.info(f"Received message in channel {message.channel.id}: '{message.content}' from {message.author}")
+            
             # Check if message is in the target channel
             if message.channel.id != self.config.target_channel_id:
+                self.logger.info(f"Message not in target channel. Expected: {self.config.target_channel_id}, Got: {message.channel.id}")
                 return
             
             # Process specific commands manually
             content = message.content.strip()
+            self.logger.info(f"Processing command: '{content}'")
             
             if content == "!post_set5":
                 try:
@@ -139,37 +151,59 @@ class DiscordImageBot:
                 await message.channel.send(embed=embed)
     
     def setup_commands(self):
-        """Setup Discord bot commands."""
+        """Setup Discord slash commands that work without privileged intents."""
         
-        @self.bot.command(name='post_image')
-        async def post_image_command(ctx):
-            """Manually post an image to the channel."""
+        @self.bot.tree.command(name="post_set5", description="Post set5.png immediately")
+        async def post_set5_slash(interaction: discord.Interaction):
+            """Slash command to post set5.png."""
             try:
-                success = await self.post_next_image()
-                if success:
-                    await ctx.send("✅ Image posted successfully!")
-                else:
-                    await ctx.send("❌ Failed to post image. Check logs for details.")
-            except Exception as e:
-                self.logger.error(f"Error in post_image command: {e}")
-                await ctx.send("❌ An error occurred while posting the image.")
-        
-        @self.bot.command(name='post_set5')
-        async def post_set5_command(ctx):
-            """Manually post set5.png specifically."""
-            try:
+                # Check if command is used in correct channel
+                if interaction.channel_id != self.config.target_channel_id:
+                    await interaction.response.send_message("❌ This command can only be used in the weekly-raid-intels channel.", ephemeral=True)
+                    return
+                
+                await interaction.response.defer()
                 success = await self.post_specific_image("set5.png")
+                
                 if success:
-                    await ctx.send("✅ Set5.png posted successfully!")
+                    await interaction.followup.send("✅ Set5.png posted successfully!")
                 else:
-                    await ctx.send("❌ Failed to post set5.png. Check logs for details.")
+                    await interaction.followup.send("❌ Failed to post set5.png. Check logs for details.")
+                    
             except Exception as e:
-                self.logger.error(f"Error in post_set5 command: {e}")
-                await ctx.send("❌ An error occurred while posting set5.png.")
+                self.logger.error(f"Error in post_set5 slash command: {e}")
+                try:
+                    await interaction.followup.send("❌ An error occurred while posting set5.png.")
+                except:
+                    await interaction.response.send_message("❌ An error occurred while posting set5.png.", ephemeral=True)
         
-        @self.bot.command(name='status')
-        async def status_command(ctx):
-            """Show bot status and next scheduled post time."""
+        @self.bot.tree.command(name="post_image", description="Post the current scheduled image")
+        async def post_image_slash(interaction: discord.Interaction):
+            """Slash command to post current scheduled image."""
+            try:
+                # Check if command is used in correct channel
+                if interaction.channel_id != self.config.target_channel_id:
+                    await interaction.response.send_message("❌ This command can only be used in the weekly-raid-intels channel.", ephemeral=True)
+                    return
+                
+                await interaction.response.defer()
+                success = await self.post_next_image()
+                
+                if success:
+                    await interaction.followup.send("✅ Image posted successfully!")
+                else:
+                    await interaction.followup.send("❌ Failed to post image. Check logs for details.")
+                    
+            except Exception as e:
+                self.logger.error(f"Error in post_image slash command: {e}")
+                try:
+                    await interaction.followup.send("❌ An error occurred while posting the image.")
+                except:
+                    await interaction.response.send_message("❌ An error occurred while posting the image.", ephemeral=True)
+        
+        @self.bot.tree.command(name="status", description="Show bot status and next post time")
+        async def status_slash(interaction: discord.Interaction):
+            """Slash command to show bot status."""
             try:
                 image_count = self.image_manager.get_image_count()
                 next_run = self.scheduler.get_next_run_time()
@@ -186,45 +220,11 @@ class DiscordImageBot:
                 embed.add_field(name="Schedule", value="Weekly Tuesday 16:00 GMT+8", inline=True)
                 embed.add_field(name="Next Post", value=next_run.strftime("%Y-%m-%d %H:%M %Z") if next_run else "Not scheduled", inline=False)
                 
-                await ctx.send(embed=embed)
-            except Exception as e:
-                self.logger.error(f"Error in status command: {e}")
-                await ctx.send("❌ An error occurred while fetching status.")
-        
-        @self.bot.command(name='reload_images')
-        async def reload_images_command(ctx):
-            """Reload images from the images directory."""
-            try:
-                old_count = self.image_manager.get_image_count()
-                self.image_manager.reload_images()
-                new_count = self.image_manager.get_image_count()
+                await interaction.response.send_message(embed=embed)
                 
-                await ctx.send(f"✅ Images reloaded! Found {new_count} images (was {old_count})")
             except Exception as e:
-                self.logger.error(f"Error in reload_images command: {e}")
-                await ctx.send("❌ An error occurred while reloading images.")
-        
-        @self.bot.command(name='help')
-        async def help_command(ctx):
-            """Show available commands."""
-            embed = discord.Embed(title="Weekly Discord Image Bot Commands", color=0x0099ff)
-            embed.add_field(
-                name="Commands",
-                value=f"""
-                `{self.config.command_prefix}post_image` - Manually post the current scheduled image
-                `{self.config.command_prefix}post_set5` - Manually post set5.png immediately
-                `{self.config.command_prefix}status` - Show bot status and next post time
-                `{self.config.command_prefix}reload_images` - Reload images from directory
-                `{self.config.command_prefix}help` - Show this help message
-                """,
-                inline=False
-            )
-            embed.add_field(
-                name="Weekly Schedule",
-                value="Images are automatically posted every **Tuesday at 16:00 GMT+8**\nStarting from set6.png and looping through all set images",
-                inline=False
-            )
-            await ctx.send(embed=embed)
+                self.logger.error(f"Error in status slash command: {e}")
+                await interaction.response.send_message("❌ An error occurred while fetching status.", ephemeral=True)
     
     @tasks.loop(minutes=1)
     async def scheduled_post(self):
