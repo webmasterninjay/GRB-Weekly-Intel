@@ -30,7 +30,7 @@ class DiscordImageBot:
         )
         
         # Initialize components
-        self.image_manager = ImageManager(config.images_directory, start_from_image="set5.png")
+        self.image_manager = ImageManager(config.images_directory, start_from_image="set6.png")
         self.scheduler = ImageScheduler(config.schedule_interval or 60)
         
         # Setup bot events and commands
@@ -95,7 +95,7 @@ class DiscordImageBot:
                 embed = discord.Embed(title="Weekly Image Bot Status", color=0x00ff00)
                 embed.add_field(name="Images Available", value=str(image_count), inline=True)
                 embed.add_field(name="Current Image", value=current_image, inline=True)
-                embed.add_field(name="Schedule", value="Weekly Tuesday 14:00 GMT+8", inline=True)
+                embed.add_field(name="Schedule", value="Weekly Tuesday 16:00 GMT+8", inline=True)
                 embed.add_field(name="Next Post", value=next_run.strftime("%Y-%m-%d %H:%M %Z") if next_run else "Not scheduled", inline=False)
                 
                 await ctx.send(embed=embed)
@@ -133,7 +133,7 @@ class DiscordImageBot:
             )
             embed.add_field(
                 name="Weekly Schedule",
-                value="Images are automatically posted every **Tuesday at 14:00 GMT+8**\nStarting from set5.png and looping through all set images",
+                value="Images are automatically posted every **Tuesday at 16:00 GMT+8**\nStarting from set6.png and looping through all set images",
                 inline=False
             )
             await ctx.send(embed=embed)

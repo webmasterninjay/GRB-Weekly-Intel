@@ -25,10 +25,10 @@ class ImageScheduler:
         # Set up timezone for GMT+8
         self.timezone = pytz.timezone('Asia/Singapore')  # GMT+8
         self.target_weekday = 1  # Tuesday (0=Monday, 1=Tuesday, etc.)
-        self.target_hour = 14  # 14:00 (2:00 PM)
+        self.target_hour = 16  # 16:00 (4:00 PM)
         self.target_minute = 0
         
-        self.logger.info(f"Scheduler initialized for weekly Tuesday 14:00 GMT+8 posting")
+        self.logger.info(f"Scheduler initialized for weekly Tuesday 16:00 GMT+8 posting")
     
     def should_post(self) -> bool:
         """
@@ -45,12 +45,12 @@ class ImageScheduler:
             if (now_local.weekday() == self.target_weekday and 
                 now_local.hour == self.target_hour and 
                 now_local.minute >= self.target_minute):
-                self.logger.info("First run - it's Tuesday 14:00 GMT+8, scheduling post")
+                self.logger.info("First run - it's Tuesday 16:00 GMT+8, scheduling post")
                 return True
             else:
                 next_post = self.get_next_run_time()
                 if next_post:
-                    self.logger.info(f"First run - waiting for next Tuesday 14:00 GMT+8: {next_post.strftime('%Y-%m-%d %H:%M %Z')}")
+                    self.logger.info(f"First run - waiting for next Tuesday 16:00 GMT+8: {next_post.strftime('%Y-%m-%d %H:%M %Z')}")
                 return False
         
         # Check if it's been a week since last post and it's the right time
@@ -61,7 +61,7 @@ class ImageScheduler:
             now_local.weekday() == self.target_weekday and 
             now_local.hour == self.target_hour and 
             now_local.minute >= self.target_minute):
-            self.logger.info(f"Time to post! Weekly Tuesday 14:00 GMT+8 - last post was {days_since_last} days ago")
+            self.logger.info(f"Time to post! Weekly Tuesday 16:00 GMT+8 - last post was {days_since_last} days ago")
             return True
         
         return False
@@ -82,16 +82,16 @@ class ImageScheduler:
         now_utc = datetime.now(pytz.UTC)
         now_local = now_utc.astimezone(self.timezone)
         
-        # Calculate next Tuesday 14:00
+        # Calculate next Tuesday 16:00
         days_until_tuesday = (self.target_weekday - now_local.weekday()) % 7
         
-        # If today is Tuesday but past 14:00, schedule for next week
+        # If today is Tuesday but past 16:00, schedule for next week
         if (now_local.weekday() == self.target_weekday and 
             (now_local.hour > self.target_hour or 
              (now_local.hour == self.target_hour and now_local.minute >= self.target_minute))):
             days_until_tuesday = 7
         elif days_until_tuesday == 0:
-            # Today is Tuesday but before 14:00
+            # Today is Tuesday but before 16:00
             pass
         
         next_tuesday = now_local.replace(hour=self.target_hour, minute=self.target_minute, second=0, microsecond=0)
