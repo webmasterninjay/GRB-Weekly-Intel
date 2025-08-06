@@ -1,12 +1,12 @@
 # Overview
 
-This is a Discord Image Bot written in Python that automatically posts images to specified Discord channels on a weekly schedule. The bot starts from set6.png and posts every Tuesday at 16:00 GMT+8, rotating through set*.png images in sequence. It supports multiple image formats and provides manual commands for bot management. The bot is designed to run continuously and maintain a consistent weekly posting schedule while providing comprehensive logging and error handling.
+This is a Discord Image Bot written in Python that automatically posts raid intel images to the "Elite Filipino Raider Squad" Discord server. The bot posts weekly every Tuesday at 4:00 PM GMT+8, starting with set6.png on August 12, 2025, and rotating through all set*.png images (set6→set7→...→set21→set1→...→set5→set6). It uses Discord slash commands (/post_set5, /post_image, /status) for manual control and provides comprehensive logging and error handling.
 
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
 
-Weekly posting schedule: Start from set6.png, post every Tuesday at 16:00 GMT+8, loop through set*.png images in sequence.
+Weekly posting schedule: Start from set6.png on August 12, 2025 at 4:00 PM GMT+8, then continue weekly every Tuesday at 4:00 PM GMT+8, looping through set*.png images in sequence (set6→set7→...→set21→set1→...→set5→set6).
 
 # System Architecture
 
