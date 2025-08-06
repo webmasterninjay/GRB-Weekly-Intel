@@ -66,7 +66,6 @@ class DiscordImageBot:
         """Setup Discord bot commands."""
         
         @self.bot.command(name='post_image')
-        @commands.has_permissions(manage_messages=True)
         async def post_image_command(ctx):
             """Manually post an image to the channel."""
             try:
@@ -80,7 +79,6 @@ class DiscordImageBot:
                 await ctx.send("❌ An error occurred while posting the image.")
         
         @self.bot.command(name='post_set5')
-        @commands.has_permissions(manage_messages=True)
         async def post_set5_command(ctx):
             """Manually post set5.png specifically."""
             try:
@@ -118,7 +116,6 @@ class DiscordImageBot:
                 await ctx.send("❌ An error occurred while fetching status.")
         
         @self.bot.command(name='reload_images')
-        @commands.has_permissions(manage_messages=True)
         async def reload_images_command(ctx):
             """Reload images from the images directory."""
             try:
