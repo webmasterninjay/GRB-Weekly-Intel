@@ -1,6 +1,6 @@
 # Overview
 
-This is a Discord Image Bot written in Python that automatically posts raid intel images to the "Elite Filipino Raider Squad" Discord server. The bot posts weekly every Tuesday at 4:00 PM GMT+8, starting with set6.png on August 12, 2025, and rotating through all set*.png images (set6→set7→...→set21→set1→...→set5→set6). It uses Discord slash commands (/post_set5, /post_image, /status) for manual control and provides comprehensive logging and error handling.
+This is a Discord Image Bot written in Python that automatically posts raid intel images to the "Elite Filipino Raider Squad" Discord server. The bot posts weekly every Tuesday at 4:00 PM GMT+8, starting with set6.png on August 12, 2025, and rotating through all set*.png images (set6→set7→...→set21→set1→...→set5→set6). It uses Discord slash commands (/post_image, /status) for manual control and provides comprehensive logging and error handling.
 
 # User Preferences
 

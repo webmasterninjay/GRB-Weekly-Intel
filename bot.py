@@ -87,18 +87,7 @@ class DiscordImageBot:
             content = message.content.strip()
             self.logger.info(f"Processing command: '{content}'")
             
-            if content == "!post_set5":
-                try:
-                    success = await self.post_specific_image("set5.png")
-                    if success:
-                        await message.channel.send("✅ Set5.png posted successfully!")
-                    else:
-                        await message.channel.send("❌ Failed to post set5.png. Check logs for details.")
-                except Exception as e:
-                    self.logger.error(f"Error in post_set5 command: {e}")
-                    await message.channel.send("❌ An error occurred while posting set5.png.")
-            
-            elif content == "!post_image":
+            if content == "!post_image":
                 try:
                     success = await self.post_next_image()
                     if success:
@@ -137,7 +126,6 @@ class DiscordImageBot:
                     name="Commands",
                     value="""
                     `!post_image` - Manually post the current scheduled image
-                    `!post_set5` - Manually post set5.png immediately
                     `!status` - Show bot status and next post time
                     `!help` - Show this help message
                     """,
@@ -153,30 +141,7 @@ class DiscordImageBot:
     def setup_commands(self):
         """Setup Discord slash commands that work without privileged intents."""
         
-        @self.bot.tree.command(name="post_set5", description="Post set5.png immediately")
-        async def post_set5_slash(interaction: discord.Interaction):
-            """Slash command to post set5.png."""
-            try:
-                # Check if command is used in correct channel
-                if interaction.channel_id != self.config.target_channel_id:
-                    await interaction.response.send_message("❌ This command can only be used in the weekly-raid-intels channel.", ephemeral=True)
-                    return
-                
-                await interaction.response.defer()
-                success = await self.post_specific_image("set5.png")
-                
-                if success:
-                    await interaction.followup.send("✅ Set5.png posted successfully!")
-                else:
-                    await interaction.followup.send("❌ Failed to post set5.png. Check logs for details.")
-                    
-            except Exception as e:
-                self.logger.error(f"Error in post_set5 slash command: {e}")
-                try:
-                    await interaction.followup.send("❌ An error occurred while posting set5.png.")
-                except:
-                    await interaction.response.send_message("❌ An error occurred while posting set5.png.", ephemeral=True)
-        
+
         @self.bot.tree.command(name="post_image", description="Post the current scheduled image")
         async def post_image_slash(interaction: discord.Interaction):
             """Slash command to post current scheduled image."""
