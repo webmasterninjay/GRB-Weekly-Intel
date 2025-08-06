@@ -30,7 +30,7 @@ class DiscordImageBot:
         )
         
         # Initialize components
-        self.image_manager = ImageManager(config.images_directory)
+        self.image_manager = ImageManager(config.images_directory, start_from_image="set5.png")
         self.scheduler = ImageScheduler(config.schedule_interval or 60)
         
         # Setup bot events and commands
@@ -87,11 +87,16 @@ class DiscordImageBot:
                 next_run = self.scheduler.get_next_run_time()
                 current_index = self.image_manager.current_index
                 
-                embed = discord.Embed(title="Bot Status", color=0x00ff00)
+                # Get current image name
+                current_image = "None"
+                if self.image_manager.image_files and current_index < len(self.image_manager.image_files):
+                    current_image = self.image_manager.image_files[current_index].name
+                
+                embed = discord.Embed(title="Weekly Image Bot Status", color=0x00ff00)
                 embed.add_field(name="Images Available", value=str(image_count), inline=True)
-                embed.add_field(name="Current Image Index", value=str(current_index), inline=True)
-                embed.add_field(name="Schedule Interval", value=f"{self.config.schedule_interval} minutes", inline=True)
-                embed.add_field(name="Next Post", value=next_run.strftime("%Y-%m-%d %H:%M:%S") if next_run else "Not scheduled", inline=False)
+                embed.add_field(name="Current Image", value=current_image, inline=True)
+                embed.add_field(name="Schedule", value="Weekly Tuesday 14:00 GMT+8", inline=True)
+                embed.add_field(name="Next Post", value=next_run.strftime("%Y-%m-%d %H:%M %Z") if next_run else "Not scheduled", inline=False)
                 
                 await ctx.send(embed=embed)
             except Exception as e:
@@ -115,20 +120,20 @@ class DiscordImageBot:
         @self.bot.command(name='help')
         async def help_command(ctx):
             """Show available commands."""
-            embed = discord.Embed(title="Discord Image Bot Commands", color=0x0099ff)
+            embed = discord.Embed(title="Weekly Discord Image Bot Commands", color=0x0099ff)
             embed.add_field(
                 name="Commands",
                 value=f"""
                 `{self.config.command_prefix}post_image` - Manually post an image
-                `{self.config.command_prefix}status` - Show bot status
+                `{self.config.command_prefix}status` - Show bot status and next post time
                 `{self.config.command_prefix}reload_images` - Reload images from directory
                 `{self.config.command_prefix}help` - Show this help message
                 """,
                 inline=False
             )
             embed.add_field(
-                name="Automatic Posting",
-                value=f"Images are automatically posted every {self.config.schedule_interval} minutes",
+                name="Weekly Schedule",
+                value="Images are automatically posted every **Tuesday at 14:00 GMT+8**\nStarting from set5.png and looping through all set images",
                 inline=False
             )
             await ctx.send(embed=embed)

@@ -15,16 +15,18 @@ class ImageManager:
     # Supported image formats
     SUPPORTED_FORMATS = {'.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp'}
     
-    def __init__(self, images_directory: str):
+    def __init__(self, images_directory: str, start_from_image: str = "set5.png"):
         """
         Initialize the image manager.
         
         Args:
             images_directory: Path to directory containing images
+            start_from_image: Image filename to start from
         """
         self.images_directory = Path(images_directory)
         self.image_files: List[Path] = []
         self.current_index = 0
+        self.start_from_image = start_from_image
         self.logger = logging.getLogger(__name__)
         
         # Create images directory if it doesn't exist
@@ -34,26 +36,41 @@ class ImageManager:
         self.reload_images()
     
     def reload_images(self):
-        """Reload the list of available images from the directory."""
+        """Reload the list of available images from the directory and set starting position."""
         try:
             # Find all image files in the directory
             all_files = list(self.images_directory.iterdir())
-            self.image_files = [
+            all_image_files = [
                 f for f in all_files 
                 if f.is_file() and f.suffix.lower() in self.SUPPORTED_FORMATS
             ]
             
-            # Sort files for consistent ordering
-            self.image_files.sort()
+            # Filter for set*.png files and sort them naturally
+            set_files = [f for f in all_image_files if f.name.startswith('set') and f.name.endswith('.png')]
+            set_files.sort(key=lambda x: int(x.name[3:-4]) if x.name[3:-4].isdigit() else float('inf'))
             
-            # Reset index if it's out of bounds
-            if self.current_index >= len(self.image_files):
-                self.current_index = 0
+            # Use set files if available, otherwise fall back to all images
+            if set_files:
+                self.image_files = set_files
+                self.logger.info(f"Using set*.png files for weekly posting")
+            else:
+                self.image_files = sorted(all_image_files)
+                self.logger.info(f"No set*.png files found, using all images")
+            
+            # Find starting index from the specified start image
+            start_index = 0
+            for i, img_file in enumerate(self.image_files):
+                if img_file.name == self.start_from_image:
+                    start_index = i
+                    break
+            
+            self.current_index = start_index
             
             # Validate images
             self._validate_images()
             
             self.logger.info(f"Loaded {len(self.image_files)} valid images from {self.images_directory}")
+            self.logger.info(f"Starting from: {self.start_from_image} (index {self.current_index})")
             
             if len(self.image_files) == 0:
                 self.logger.warning(f"No valid images found in {self.images_directory}")

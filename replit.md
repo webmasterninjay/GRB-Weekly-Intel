@@ -1,10 +1,12 @@
 # Overview
 
-This is a Discord Image Bot written in Python that automatically posts images to specified Discord channels on a configurable schedule. The bot rotates through images in a directory, supports multiple image formats, and provides manual commands for bot management. It's designed to run continuously and maintain a consistent posting schedule while providing comprehensive logging and error handling.
+This is a Discord Image Bot written in Python that automatically posts images to specified Discord channels on a weekly schedule. The bot starts from set5.png and posts every Tuesday at 14:00 GMT+8, rotating through set*.png images in sequence. It supports multiple image formats and provides manual commands for bot management. The bot is designed to run continuously and maintain a consistent weekly posting schedule while providing comprehensive logging and error handling.
 
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
+
+Weekly posting schedule: Start from set5.png, post every Tuesday at 14:00 GMT+8, loop through set*.png images in sequence.
 
 # System Architecture
 
