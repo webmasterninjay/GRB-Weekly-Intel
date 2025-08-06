@@ -87,18 +87,7 @@ class DiscordImageBot:
             content = message.content.strip()
             self.logger.info(f"Processing command: '{content}'")
             
-            if content == "!post_image":
-                try:
-                    success = await self.post_next_image()
-                    if success:
-                        await message.channel.send("✅ Image posted successfully!")
-                    else:
-                        await message.channel.send("❌ Failed to post image. Check logs for details.")
-                except Exception as e:
-                    self.logger.error(f"Error in post_image command: {e}")
-                    await message.channel.send("❌ An error occurred while posting the image.")
-            
-            elif content == "!status":
+            if content == "!status":
                 try:
                     image_count = self.image_manager.get_image_count()
                     next_run = self.scheduler.get_next_run_time()
@@ -125,7 +114,6 @@ class DiscordImageBot:
                 embed.add_field(
                     name="Commands",
                     value="""
-                    `!post_image` - Manually post the current scheduled image
                     `!status` - Show bot status and next post time
                     `!help` - Show this help message
                     """,
@@ -142,30 +130,7 @@ class DiscordImageBot:
         """Setup Discord slash commands that work without privileged intents."""
         
 
-        @self.bot.tree.command(name="post_image", description="Post the current scheduled image")
-        async def post_image_slash(interaction: discord.Interaction):
-            """Slash command to post current scheduled image."""
-            try:
-                # Check if command is used in correct channel
-                if interaction.channel_id != self.config.target_channel_id:
-                    await interaction.response.send_message("❌ This command can only be used in the weekly-raid-intels channel.", ephemeral=True)
-                    return
-                
-                await interaction.response.defer()
-                success = await self.post_next_image()
-                
-                if success:
-                    await interaction.followup.send("✅ Image posted successfully!")
-                else:
-                    await interaction.followup.send("❌ Failed to post image. Check logs for details.")
-                    
-            except Exception as e:
-                self.logger.error(f"Error in post_image slash command: {e}")
-                try:
-                    await interaction.followup.send("❌ An error occurred while posting the image.")
-                except:
-                    await interaction.response.send_message("❌ An error occurred while posting the image.", ephemeral=True)
-        
+
         @self.bot.tree.command(name="status", description="Show bot status and next post time")
         async def status_slash(interaction: discord.Interaction):
             """Slash command to show bot status."""
